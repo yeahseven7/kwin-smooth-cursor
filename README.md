@@ -25,7 +25,7 @@ The project is licensed under GPL-3.0-or-later. The upstream project is credited
 ### Fedora 45+ (KDE Plasma 6.8+)
 
 ```sh
-sudo dnf install -y cmake extra-cmake-modules gcc-c++ kwin-devel qt6-qtbase-devel qt6-qtsvg-devel kf6-kconfig-devel kf6-kcoreaddons-devel
+sudo dnf install -y cmake extra-cmake-modules gcc-c++ kwin-devel qt6-qtbase-devel qt6-qtsvg-devel kf6-kconfig-devel kf6-kcoreaddons-devel libdrm-devel
 ```
 
 ### Arch Linux (KDE Plasma 6)
