@@ -10,10 +10,11 @@ set(BUILD_SHARED_LIBS ON)
 find_package(ECM REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_MODULE_PATH})
 set(KDE_INSTALL_USE_QT_SYS_PATHS ON)
+set(QT_MAJOR_VERSION 6)
+find_package(Qt6 6.12 REQUIRED COMPONENTS Core Gui Widgets Svg DBus)
+
 include(KDEInstallDirs)
 include(KDECMakeSettings)
-
-find_package(Qt6 6.12 REQUIRED COMPONENTS Core Gui Widgets Svg DBus)
 find_package(KF6CoreAddons REQUIRED)
 find_package(KF6Config REQUIRED)
 find_package(KF6KCMUtils REQUIRED)
