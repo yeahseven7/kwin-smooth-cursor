@@ -97,8 +97,7 @@ class SmoothCursorConfig final : public KCModule
     Q_OBJECT
 
 public:
-    explicit SmoothCursorConfig(QWidget *parent, const KPluginMetaData &data)
-        : KCModule(parent, data)
+    explicit SmoothCursorConfig(QObject *parent, const KPluginMetaData &data) : KCModule(parent, data)
     {
         setButtons(KAbstractConfigModule::Apply | KAbstractConfigModule::Default);
         setDefaultsIndicatorsVisible(true);
@@ -286,3 +285,4 @@ private:
 K_PLUGIN_CLASS_WITH_JSON(SmoothCursorConfig, "smoothcursor_config.json")
 
 #include "smoothcursorconfig.moc"
+#include <QDBusPendingCall>
