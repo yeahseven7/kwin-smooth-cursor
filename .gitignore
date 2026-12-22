@@ -1,0 +1,15 @@
+# CMake build output
+build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Compiled objects and shared libraries
+*.o
+*.so
+*.a
+
+# Qt / CMake generated files
+*_autogen/

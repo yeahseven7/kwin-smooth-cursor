@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Name": "Smooth Cursor",
+        "Description": "Physics-based cursor movement, rotation, click bounce, and sparks",
+        "Category": "Appearance",
+        "Icon": "input-mouse",
+        "License": "GPL-3.0-or-later",
+        "Version": "2.0.0"
+    }
+}
