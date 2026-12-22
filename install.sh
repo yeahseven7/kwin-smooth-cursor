@@ -19,7 +19,7 @@ if [[ "$(id -u)" -eq 0 ]]; then
     exit 1
 fi
 
-HIDE_CURSOR=""
+HIDE_CURSOR=true
 UNINSTALL=false
 while (($#)); do
     case "$1" in
@@ -68,7 +68,7 @@ has_distro() {
 }
 
 if has_distro fedora; then
-    sudo dnf install -y git cmake extra-cmake-modules gcc-c++ kwin-devel libdrm-devel qt6-qtbase-devel qt6-qtsvg-devel kf6-kconfig-devel kf6-kcoreaddons-devel
+    sudo dnf install -y git cmake extra-cmake-modules gcc-c++ kwin-devel libdrm-devel libepoxy-devel qt6-qtbase-devel qt6-qtsvg-devel kf6-kconfig-devel kf6-kcoreaddons-devel
 elif has_distro arch; then
     sudo pacman -S --needed --noconfirm git base-devel cmake extra-cmake-modules kwin qt6-base qt6-svg kconfig kcoreaddons
 elif has_distro debian || has_distro ubuntu; then
@@ -79,27 +79,22 @@ else
 Error: unsupported distribution (ID='${DISTRO_ID}', ID_LIKE='${DISTRO_LIKE}').
 Install these build dependencies manually, then rerun this script:
   git cmake extra-cmake-modules gcc-c++/build-essential kwin-devel/kwin-dev
-  libdrm-devel/libdrm-dev qt6-qtbase-devel/qt6-base-dev qt6-qtsvg-devel/qt6-svg-dev
+  libdrm-devel/libdrm-dev libepoxy-devel/libepoxy-dev qt6-qtbase-devel/qt6-base-dev qt6-qtsvg-devel/qt6-svg-dev
   kf6-kconfig-devel/libkf6config-dev kf6-kcoreaddons-devel/libkf6coreaddons-dev
 EOF
     exit 1
 fi
 
-if [[ -z "$HIDE_CURSOR" ]]; then
-    if [[ -t 0 ]]; then
-        read -r -p "Hide native hardware cursor now? [Y/n]: " answer
-    elif [[ -r /dev/tty ]]; then
-        read -r -p "Hide native hardware cursor now? [Y/n]: " answer </dev/tty
-    else
-        answer=""
-    fi
-    case "${answer:-y}" in
-        [nN]|[nN][oO]) HIDE_CURSOR=false ;;
-        *) HIDE_CURSOR=true ;;
-    esac
+SCRIPT_PATH=""
+if [[ -n "${BASH_SOURCE:-}" && -n "${BASH_SOURCE[0]:-}" ]]; then
+    SCRIPT_PATH="${BASH_SOURCE[0]}"
 fi
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P 2>/dev/null || true)"
+SCRIPT_DIR=""
+if [[ -n "$SCRIPT_PATH" ]]; then
+    SCRIPT_DIR="$(cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd -P 2>/dev/null || true)"
+fi
+
 if [[ -n "$SCRIPT_DIR" && -f "$SCRIPT_DIR/CMakeLists.txt" && -f "$SCRIPT_DIR/smoothcursor.cpp" ]]; then
     SOURCE_DIR="$SCRIPT_DIR"
     CLEANUP_SOURCE=false
