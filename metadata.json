@@ -7,5 +7,5 @@
         "License": "GPL-3.0-or-later",
         "Version": "2.0.0"
     },
-    "X-KDE-ConfigModule": "kwin/effects/configs/smoothcursor_config"
+    "X-KDE-ConfigModule": "smoothcursor_config"
 }
