@@ -1,0 +1,29 @@
+name: Fedora build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: fedora:45
+    steps:
+      - name: Install build dependencies
+        run: |
+          dnf install -y cmake extra-cmake-modules gcc-c++ kwin-devel qt6-qtbase-devel qt6-qtsvg-devel kf6-kconfig-devel kf6-kcoreaddons-devel git nodejs
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure and build
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+
+      - name: Verify plugin artifact
+        run: test -f build/lib/kwin/effects/plugins/smoothcursor.so
