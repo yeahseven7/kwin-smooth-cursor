@@ -18,7 +18,8 @@ The project is licensed under GPL-3.0-or-later. The upstream project is credited
 - Click bounce scaling, with configurable spring parameters and extra scale.
 - Radial click sparks with configurable colour, count, size, radius, and duration.
 - SVG cursor artwork by default, with custom SVG or Qt-supported raster image paths.
-- Native cursor visibility control; the native cursor remains visible by default until explicitly disabled.
+- Native cursor visibility control.
+- A native KDE Plasma 6 System Settings KCM with sliders, spin boxes, checkboxes, a color picker, and a custom cursor file browser.
 
 ## Quick install
 
@@ -34,26 +35,38 @@ To keep the native hardware cursor visible:
 curl -fsSL https://raw.githubusercontent.com/yeahseven7/kwin-smooth-cursor/main/install.sh | bash -s -- --keep-cursor
 ```
 
-To uninstall the effect:
+To uninstall the effect and its System Settings module:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/yeahseven7/kwin-smooth-cursor/main/install.sh | bash -s -- --uninstall
 ```
 
-The script detects Fedora, Arch-based, and Debian/Ubuntu-based distributions, installs build dependencies, builds and installs the effect, then enables it. `--hide-cursor` explicitly selects the default cursor-hiding behaviour; `--keep-cursor` leaves the native pointer visible. The installer does not ask a cursor-preference question. `sudo` may still request authentication depending on your system configuration. The uninstall option disables the effect, resets native cursor hiding, unloads it when possible, and removes its installed plugin and data files.
+The script detects Fedora, Arch-based, and Debian/Ubuntu-based distributions, installs build dependencies, builds and installs both plugins, then enables the effect. `--hide-cursor` explicitly selects the cursor-hiding behaviour; `--keep-cursor` leaves the native pointer visible. The installer does not ask a cursor-preference question. `sudo` may still request authentication depending on your system configuration. The uninstall option disables the effect, resets native cursor hiding, unloads it when possible, and removes both plugin libraries and the bundled cursor data.
+
+## System Settings configuration
+
+After installing and logging back into Plasma, open **System Settings → Window Management → Desktop Effects**. The configure gear next to **Smooth Cursor** opens the native **Smooth Cursor Settings** KCM. All effect options are available there, including cursor visibility and size, rotation, both spring systems, spark appearance, and the custom cursor image path.
+
+Press **Apply** or **OK** to save settings to `~/.config/kwinrc` under `[Effect-smoothcursor]`. The KCM immediately asks KWin to reconfigure the `smoothcursor` effect over the session D-Bus, so changes take effect without restarting the compositor.
 
 ## Build dependencies
 
 ### Fedora 45+ (KDE Plasma 6.8+)
 
 ```sh
-sudo dnf install -y cmake extra-cmake-modules gcc-c++ kwin-devel qt6-qtbase-devel qt6-qtsvg-devel kf6-kconfig-devel kf6-kcoreaddons-devel libdrm-devel libepoxy-devel
+sudo dnf install -y cmake extra-cmake-modules gcc-c++ kwin-devel qt6-qtbase-devel qt6-qtsvg-devel kf6-kconfig-devel kf6-kcoreaddons-devel kf6-kcmutils-devel kf6-kconfigwidgets-devel kf6-kwidgetsaddons-devel libdrm-devel libepoxy-devel
 ```
 
 ### Arch Linux (KDE Plasma 6)
 
 ```sh
-sudo pacman -S --needed cmake extra-cmake-modules gcc kwin qt6-base qt6-svg kconfig kcoreaddons
+sudo pacman -S --needed cmake extra-cmake-modules base-devel kwin qt6-base qt6-svg kconfig kcoreaddons kcmutils kconfigwidgets kwidgetsaddons
+```
+
+### Debian / Ubuntu
+
+```sh
+sudo apt-get install -y cmake extra-cmake-modules build-essential kwin-dev qt6-base-dev qt6-svg-dev libkf6config-dev libkf6coreaddons-dev libkf6kcmutils-dev libkf6configwidgets-dev libkf6widgetsaddons-dev
 ```
 
 ## Build, install, and enable
@@ -64,14 +77,14 @@ From the repository root:
 cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build && sudo cmake --install build
 ```
 
-Enable the effect and its custom cursor visibility setting:
+Enable the effect and its native cursor visibility setting:
 
 ```sh
 kwriteconfig6 --file kwinrc --group Plugins --key smoothcursorEnabled true
 kwriteconfig6 --file kwinrc --group Effect-smoothcursor --key HideNativeCursor true
 ```
 
-**Log out of Plasma and log back in after installing or updating.** KWin loads effect shared libraries into the running `kwin_wayland` / `kwin_x11` process; a fresh compositor process ensures it loads the newly installed `.so` rather than retaining an older in-memory build.
+**Log out of Plasma and log back in after installing or updating.** KWin loads effect shared libraries into the running `kwin_wayland` / `kwin_x11` process; a fresh compositor process ensures it loads the newly installed effect library. The KCM can be opened from System Settings after installation.
 
 To check whether KWin loaded the effect:
 
@@ -79,7 +92,7 @@ To check whether KWin loaded the effect:
 qdbus-qt6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded smoothcursor
 ```
 
-To reload configuration after changing settings:
+To reload configuration after changing settings outside the KCM:
 
 ```sh
 qdbus-qt6 org.kde.KWin /Effects reconfigureEffect smoothcursor
@@ -92,53 +105,25 @@ Settings are stored in `~/.config/kwinrc` under the `[Effect-smoothcursor]` grou
 | Key | Default | Description |
 |---|---:|---|
 | `HideNativeCursor` | `false` | Hide KWin's native pointer after the overlay is available. |
-| `CursorSize` | `50` | Logical cursor image size in pixels. |
-| `SpringDamping` | `45` | Position spring damping. |
-| `SpringStiffness` | `400` | Position spring stiffness. |
-| `SpringMass` | `1` | Position spring mass. |
-| `BounceDamping` | `25` | Click-scale spring damping. |
-| `BounceStiffness` | `500` | Click-scale spring stiffness. |
-| `BounceMass` | `1` | Click-scale spring mass. |
+| `CursorSize` | `50` | Logical cursor image size in pixels (20–200). |
+| `SpringDamping` | `45` | Position spring damping (0–2000). |
+| `SpringStiffness` | `400` | Position spring stiffness (0–5000). |
+| `SpringMass` | `1` | Position spring mass (1–500). |
+| `BounceDamping` | `25` | Click-scale spring damping (0–2000). |
+| `BounceStiffness` | `500` | Click-scale spring stiffness (0–5000). |
+| `BounceMass` | `1` | Click-scale spring mass (1–500). |
 | `RotateOnMove` | `true` | Rotate the cursor according to pointer movement direction. |
 | `RotateResetOnStop` | `false` | Return the cursor to an upright orientation after movement stops. |
-| `RotationSensitivity` | `0.15` | Minimum pointer velocity (pixels per millisecond) for movement rotation/scale response. |
-| `ExtraScale` | `1.0` | Multiplier applied to the click-press scale target. |
+| `RotationSensitivity` | `0.15` | Minimum pointer velocity (0.01–10.0 pixels per millisecond) for movement rotation/scale response. |
+| `ExtraScale` | `1.0` | Multiplier applied to the click-press scale target (0.0–2.0). |
 | `SparkColor` | `#ffffff` | Click spark colour, as a Qt colour string. |
-| `SparkSize` | `25` | Initial spark ray length in pixels. |
-| `SparkRadius` | `45` | Outward spark travel distance in pixels. |
-| `SparkCount` | `8` | Number of rays emitted per click. Set to `0` to disable sparks. |
-| `SparkDuration` | `400` | Spark lifetime in milliseconds. |
-| `CustomCursorPath` | *(empty)* | Optional path to a custom SVG or image supported by Qt's image readers. |
+| `SparkSize` | `25` | Initial spark ray length in pixels (1–100). |
+| `SparkRadius` | `45` | Outward spark travel distance in pixels (1–500). |
+| `SparkCount` | `8` | Number of rays emitted per click (0–30). Set to `0` to disable sparks. |
+| `SparkDuration` | `400` | Spark lifetime in milliseconds (50–5000). |
+| `CustomCursorPath` | *(empty)* | Optional path to a custom SVG or PNG image. |
 
-Example:
-
-```ini
-[Effect-smoothcursor]
-HideNativeCursor=true
-CursorSize=50
-SpringDamping=45
-SpringStiffness=400
-SpringMass=1
-BounceDamping=25
-BounceStiffness=500
-BounceMass=1
-RotateOnMove=true
-RotateResetOnStop=false
-RotationSensitivity=0.15
-ExtraScale=1.0
-SparkColor=#ffffff
-SparkSize=25
-SparkRadius=45
-SparkCount=8
-SparkDuration=400
-CustomCursorPath=
-```
-
-Apply configuration changes without restarting KWin:
-
-```sh
-qdbus-qt6 org.kde.KWin /Effects reconfigureEffect smoothcursor
-```
+The KCM exposes all of these settings through native controls and saves them to the same group.
 
 ## Implementation notes
 

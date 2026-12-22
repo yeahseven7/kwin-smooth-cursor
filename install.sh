@@ -10,7 +10,7 @@ Usage: ./install.sh [--hide-cursor | --keep-cursor | --uninstall]
 
   --hide-cursor   Hide the native hardware cursor (default).
   --keep-cursor   Keep the native hardware cursor visible.
-  --uninstall     Disable and remove the Smooth Cursor KWin effect.
+  --uninstall     Disable and remove the Smooth Cursor effect and KCM.
 EOF
 }
 
@@ -47,6 +47,8 @@ if [[ "$UNINSTALL" == true ]]; then
 
     sudo rm -f /usr/lib64/qt6/plugins/kwin/effects/plugins/smoothcursor.so
     sudo rm -f /usr/lib/qt6/plugins/kwin/effects/plugins/smoothcursor.so
+    sudo rm -f /usr/lib64/qt6/plugins/kwin/effects/configs/smoothcursor_config.so
+    sudo rm -f /usr/lib/qt6/plugins/kwin/effects/configs/smoothcursor_config.so
     sudo rm -rf /usr/share/kwin/effects/smoothcursor
 
     echo "Smooth Cursor has been disabled and its installed files removed."
@@ -68,12 +70,12 @@ has_distro() {
 }
 
 if has_distro fedora; then
-    sudo dnf install -y git cmake extra-cmake-modules gcc-c++ kwin-devel libdrm-devel libepoxy-devel qt6-qtbase-devel qt6-qtsvg-devel kf6-kconfig-devel kf6-kcoreaddons-devel
+    sudo dnf install -y git cmake extra-cmake-modules gcc-c++ kwin-devel libdrm-devel libepoxy-devel qt6-qtbase-devel qt6-qtsvg-devel kf6-kconfig-devel kf6-kcoreaddons-devel kf6-kcmutils-devel kf6-kconfigwidgets-devel kf6-kwidgetsaddons-devel
 elif has_distro arch; then
-    sudo pacman -S --needed --noconfirm git base-devel cmake extra-cmake-modules kwin qt6-base qt6-svg kconfig kcoreaddons
+    sudo pacman -S --needed --noconfirm git base-devel cmake extra-cmake-modules kwin qt6-base qt6-svg kconfig kcoreaddons kcmutils kconfigwidgets kwidgetsaddons
 elif has_distro debian || has_distro ubuntu; then
     sudo apt-get update
-    sudo apt-get install -y git cmake extra-cmake-modules build-essential kwin-dev libdrm-dev qt6-base-dev qt6-svg-dev libkf6config-dev libkf6coreaddons-dev
+    sudo apt-get install -y git cmake extra-cmake-modules build-essential kwin-dev libdrm-dev qt6-base-dev qt6-svg-dev libkf6config-dev libkf6coreaddons-dev libkf6kcmutils-dev libkf6configwidgets-dev libkf6widgetsaddons-dev
 else
     cat >&2 <<EOF
 Error: unsupported distribution (ID='${DISTRO_ID}', ID_LIKE='${DISTRO_LIKE}').
@@ -119,6 +121,7 @@ kwriteconfig6 --file kwinrc --group Plugins --key smoothcursorEnabled true
 kwriteconfig6 --file kwinrc --group Effect-smoothcursor --key HideNativeCursor "$HIDE_CURSOR"
 
 echo
-echo "Smooth Cursor was built and installed."
+echo "Smooth Cursor and its System Settings configuration module were built and installed."
+echo "Open System Settings → Window Management → Desktop Effects and use the configure button next to Smooth Cursor."
 echo "Native hardware cursor hiding: $HIDE_CURSOR"
 echo "Log out of KDE Plasma and log back in so kwin_wayland loads the newly installed plugin."

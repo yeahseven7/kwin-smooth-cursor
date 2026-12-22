@@ -13,9 +13,12 @@ set(KDE_INSTALL_USE_QT_SYS_PATHS ON)
 include(KDEInstallDirs)
 include(KDECMakeSettings)
 
-find_package(Qt6 6.12 REQUIRED COMPONENTS Core Gui Widgets Svg)
+find_package(Qt6 6.12 REQUIRED COMPONENTS Core Gui Widgets Svg DBus)
 find_package(KF6CoreAddons REQUIRED)
 find_package(KF6Config REQUIRED)
+find_package(KF6KCMUtils REQUIRED)
+find_package(KF6ConfigWidgets REQUIRED)
+find_package(KF6WidgetsAddons REQUIRED)
 find_package(KWin REQUIRED)
 
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
@@ -43,6 +46,25 @@ target_link_libraries(smoothcursor PRIVATE
     Qt6::Gui
     Qt6::Widgets
     Qt6::Svg
+)
+
+kcoreaddons_add_plugin(smoothcursor_config
+    SOURCES
+        kcm/smoothcursorconfig.cpp
+    INSTALL_NAMESPACE "kwin/effects/configs"
+)
+
+target_link_libraries(smoothcursor_config PRIVATE
+    KF6::KCMUtils
+    KF6::CoreAddons
+    KF6::ConfigCore
+    KF6::ConfigGui
+    KF6::ConfigWidgets
+    KF6::WidgetsAddons
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Widgets
+    Qt6::DBus
 )
 
 install(FILES cursor.svg

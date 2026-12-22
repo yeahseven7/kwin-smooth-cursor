@@ -1,0 +1,9 @@
+{
+    "KPlugin": {
+        "Name": "Smooth Cursor Settings",
+        "Description": "Configure the Smooth Cursor KWin effect",
+        "Icon": "preferences-desktop-mouse",
+        "License": "GPL-3.0-or-later",
+        "Version": "2.0.0"
+    }
+}
