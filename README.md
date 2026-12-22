@@ -20,6 +20,16 @@ The project is licensed under GPL-3.0-or-later. The upstream project is credited
 - SVG cursor artwork by default, with custom SVG or Qt-supported raster image paths.
 - Native cursor visibility control; the native cursor remains visible by default until explicitly disabled.
 
+## Quick install
+
+Run the installer directly from GitHub:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/yeahseven7/kwin-smooth-cursor/main/install.sh | bash
+```
+
+The script detects Fedora, Arch-based, and Debian/Ubuntu-based distributions, installs build dependencies, builds and installs the effect, then enables it. Use `--hide-cursor` or `--keep-cursor` to choose whether the native hardware cursor is hidden; without either flag, the script asks interactively and defaults to Yes. To remove the effect later, clone the repository and run `./install.sh --uninstall`. The uninstall option disables the effect, resets native cursor hiding, unloads it when possible, and removes its installed plugin and data files.
+
 ## Build dependencies
 
 ### Fedora 45+ (KDE Plasma 6.8+)
