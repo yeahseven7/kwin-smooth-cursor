@@ -22,20 +22,32 @@ The project is licensed under GPL-3.0-or-later. The upstream project is credited
 
 ## Quick install
 
-Run the installer directly from GitHub:
+Run the installer directly from GitHub. It is non-interactive by default and hides the native hardware cursor:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/yeahseven7/kwin-smooth-cursor/main/install.sh | bash
 ```
 
-The script detects Fedora, Arch-based, and Debian/Ubuntu-based distributions, installs build dependencies, builds and installs the effect, then enables it. Use `--hide-cursor` or `--keep-cursor` to choose whether the native hardware cursor is hidden; without either flag, the script asks interactively and defaults to Yes. To remove the effect later, clone the repository and run `./install.sh --uninstall`. The uninstall option disables the effect, resets native cursor hiding, unloads it when possible, and removes its installed plugin and data files.
+To keep the native hardware cursor visible:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/yeahseven7/kwin-smooth-cursor/main/install.sh | bash -s -- --keep-cursor
+```
+
+To uninstall the effect:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/yeahseven7/kwin-smooth-cursor/main/install.sh | bash -s -- --uninstall
+```
+
+The script detects Fedora, Arch-based, and Debian/Ubuntu-based distributions, installs build dependencies, builds and installs the effect, then enables it. `--hide-cursor` explicitly selects the default cursor-hiding behaviour; `--keep-cursor` leaves the native pointer visible. The installer does not ask a cursor-preference question. `sudo` may still request authentication depending on your system configuration. The uninstall option disables the effect, resets native cursor hiding, unloads it when possible, and removes its installed plugin and data files.
 
 ## Build dependencies
 
 ### Fedora 45+ (KDE Plasma 6.8+)
 
 ```sh
-sudo dnf install -y cmake extra-cmake-modules gcc-c++ kwin-devel qt6-qtbase-devel qt6-qtsvg-devel kf6-kconfig-devel kf6-kcoreaddons-devel libdrm-devel
+sudo dnf install -y cmake extra-cmake-modules gcc-c++ kwin-devel qt6-qtbase-devel qt6-qtsvg-devel kf6-kconfig-devel kf6-kcoreaddons-devel libdrm-devel libepoxy-devel
 ```
 
 ### Arch Linux (KDE Plasma 6)
