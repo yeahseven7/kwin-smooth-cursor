@@ -9,6 +9,7 @@ set(BUILD_SHARED_LIBS ON)
 
 find_package(ECM REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_MODULE_PATH})
+set(KDE_INSTALL_USE_QT_SYS_PATHS ON)
 include(KDEInstallDirs)
 include(KDECMakeSettings)
 
@@ -17,8 +18,6 @@ find_package(KF6CoreAddons REQUIRED)
 find_package(KF6Config REQUIRED)
 find_package(KWin REQUIRED)
 
-# Fedora x86_64 KWin effect plugin location.
-set(KDE_INSTALL_PLUGINDIR "/usr/lib64/qt6/plugins" CACHE PATH "Qt 6 plugin install directory" FORCE)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 
 kcoreaddons_add_plugin(smoothcursor
