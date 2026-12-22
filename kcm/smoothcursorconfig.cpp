@@ -15,6 +15,7 @@
 #include <QColor>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QDBusPendingCall>
 #include <QDebug>
 #include <QDoubleSpinBox>
 #include <QFileDialog>
@@ -285,4 +286,3 @@ private:
 K_PLUGIN_CLASS_WITH_JSON(SmoothCursorConfig, "smoothcursor_config.json")
 
 #include "smoothcursorconfig.moc"
-#include <QDBusPendingCall>
