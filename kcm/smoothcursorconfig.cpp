@@ -103,7 +103,8 @@ public:
         setButtons(KAbstractConfigModule::Apply | KAbstractConfigModule::Default);
         setDefaultsIndicatorsVisible(true);
 
-        m_settings = new KConfigSkeleton(KSharedConfig::openConfig(QStringLiteral("kwinrc")), this);
+        m_config = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
+        m_settings = new KConfigSkeleton(m_config, this);
         m_settings->setCurrentGroup(QStringLiteral("Effect-smoothcursor"));
 
         m_settings->addItemBool(QStringLiteral("HideNativeCursor"), m_hideNativeCursor, false);
@@ -141,6 +142,7 @@ public:
 
     void load() override
     {
+        m_config->reparseConfiguration();
         m_settings->load();
         m_configManager->updateWidgets();
         setNeedsSave(false);
@@ -149,12 +151,16 @@ public:
 
     void save() override
     {
+        // Refresh the shared kwinrc object before writing, then flush it before
+        // asking the running compositor to reload the effect configuration.
+        m_config->reparseConfiguration();
         m_configManager->updateSettings();
         if (!m_settings->save()) {
             qWarning("Smooth Cursor: failed to save kwinrc settings.");
             setNeedsSave(true);
             return;
         }
+        m_config->sync();
 
         QDBusMessage message = QDBusMessage::createMethodCall(
             QStringLiteral("org.kde.KWin"),
@@ -170,6 +176,7 @@ public:
 
     void defaults() override
     {
+        m_config->reparseConfiguration();
         m_settings->setDefaults();
         m_configManager->updateWidgetsDefault();
         setNeedsSave(true);
@@ -257,6 +264,7 @@ private:
         rootLayout->addWidget(scrollArea);
     }
 
+    KSharedConfig::Ptr m_config;
     KConfigSkeleton *m_settings = nullptr;
     KConfigDialogManager *m_configManager = nullptr;
 
