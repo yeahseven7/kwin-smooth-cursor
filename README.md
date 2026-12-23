@@ -47,7 +47,7 @@ The script detects Fedora, Arch-based, and Debian/Ubuntu-based distributions, in
 
 After installing and logging back into Plasma, open **System Settings → Window Management → Desktop Effects**. The configure gear next to **Smooth Cursor** opens the native **Smooth Cursor Settings** KCM. All effect options are available there, including cursor visibility and size, rotation, both spring systems, spark appearance, and the custom cursor image path.
 
-Press **Apply** or **OK** to save settings to `~/.config/kwinrc` under `[Effect-smoothcursor]`. The KCM immediately asks KWin to reconfigure the `smoothcursor` effect over the session D-Bus, so changes take effect without restarting the compositor.
+Press **Apply** or **OK** to save settings to `~/.config/kwinrc` under `[Effect-smoothcursor]`. The KCM refreshes its `kwinrc` configuration before loading, writes the effect group, and synchronizes the file to disk before asking KWin to reconfigure the `smoothcursor` effect over session D-Bus. This ensures the compositor reloads the saved values rather than a stale in-memory snapshot. The Desktop Effects page manages whether the effect is enabled in the separate `[Plugins]` group; toggling or applying that page should not reset `[Effect-smoothcursor]` values.
 
 ## Build dependencies
 
