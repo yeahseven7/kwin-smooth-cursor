@@ -158,6 +158,8 @@ bool SmoothCursorEffect::blocksDirectScanout() const
 
 void SmoothCursorEffect::readSettings()
 {
+    effects->config()->reparseConfiguration();
+
     const KConfigGroup config = effects->config()->group(QStringLiteral("Effect-smoothcursor"));
 
     const int springDamping = std::clamp(config.readEntry("SpringDamping", DefaultSpringDamping), 0, 2000);
